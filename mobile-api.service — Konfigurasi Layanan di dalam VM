@@ -1,0 +1,14 @@
+[Unit]
+Description=Mobile Backend REST API Service (VM)
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/mobile-backend
+Environment="DB_PATH=/home/ubuntu/mobile-backend/data/mobile_app.db"
+ExecStartPre=/home/ubuntu/mobile-backend/venv/bin/python3 -c "import app; app.init_db()"
+ExecStart=/home/ubuntu/mobile-backend/venv/bin/gunicorn -w 2 -b 0.0.0.0:5000 app:app
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
