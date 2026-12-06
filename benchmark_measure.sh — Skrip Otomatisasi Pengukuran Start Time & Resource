@@ -1,0 +1,18 @@
+#!/bin/bash
+echo "=== 1. Pengukuran Cold Start Container ==="
+docker rm -f mobile-api-bench >/dev/null 2>&1
+START_NS=$(date +%s%N)
+docker run -d --name mobile-api-bench --memory="256m" --cpus="0.5" -p 8082:5000 mobile-backend-api:1.0 >/dev/null
+until curl -s http://localhost:8082/api/health >/dev/null; do sleep 0.05; done
+END_NS=$(date +%s%N)
+ELAPSED_MS=$(( (END_NS - START_NS) / 1000000 ))
+echo "Container ready dalam: ${ELAPSED_MS} ms"
+
+echo "=== 2. Statistik Memori & CPU Container (cgroups) ==="
+docker stats --no-stream mobile-api-bench
+
+echo "=== 3. Verifikasi Isolasi Linux Namespaces ==="
+PID_HOST=$(docker inspect -f '{{.State.Pid}}' mobile-api-bench)
+echo "Host PID dari container: $PID_HOST"
+sudo ls -l /proc/$PID_HOST/ns | grep -E "pid|uts|net|mnt"
+docker rm -f mobile-api-bench >/dev/null 2>&1
