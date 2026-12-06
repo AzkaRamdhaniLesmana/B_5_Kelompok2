@@ -1,0 +1,22 @@
+services:
+  mobile-api:
+    build: .
+    image: mobile-backend-api:1.0
+    container_name: mobile-api-limited
+    ports:
+      - "8081:5000"
+    volumes:
+      - mobile_db_data:/data
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+        reservations:
+          cpus: "0.25"
+          memory: 64M
+    pids_limit: 64
+    restart: unless-stopped
+
+volumes:
+  mobile_db_data:
